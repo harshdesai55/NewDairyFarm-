@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Manidhar Dairy Farm</title>
+  <meta name="description" content="Complete offline-first dairy farm management PWA for iPhone" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Manidhar Dairy" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] },
+          colors: {
+            brand: {
+              blue: '#1e40af',
+              blueLight: '#2563eb',
+              green: '#16a34a',
+              greenDark: '#15803d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+    }
+    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+    .main-scroll { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    input, select, textarea { font-size: 16px !important; } /* Prevents iOS auto-zoom */
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-blue-800 to-blue-600 text-white shadow-md safe-top">
+    <div class="max-w-lg mx-auto px-4 pb-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C7 7 4 10.5 4 14a8 8 0 0 0 16 0c0-3.5-3-7-8-12z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 14a3 3 0 0 0 3 3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Manidhar Dairy Farm</h1>
+          <p id="headerSubtitle" class="text-[11px] text-blue-100 font-medium">Offline-First Farm Manager</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openQuickMilkModal()" class="p-2 rounded-xl bg-green-600 hover:bg-green-700 active:scale-95 transition text-white text-xs font-semibold flex items-center gap-1 shadow-sm" title="Quick Milk Entry">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          <span class="hidden sm:inline">Milk</span>
+        </button>
+        <button onclick="switchTab('more')" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="Settings & Data">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appMain" class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-3.5 main-scroll"></main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-1.5">
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-blue-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+      <button data-tab="animals" onclick="switchTab('animals')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Animals</span>
+      </button>
+      <button data-tab="milk" onclick="switchTab('milk')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+        <span class="text-[10px] font-semibold">Milk</span>
+      </button>
+      <button data-tab="health" onclick="switchTab('health')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span class="text-[10px] font-semibold">Health/Feed</span>
+      </button>
+      <button data-tab="more" onclick="switchTab('more')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-semibold">Reports</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Generic Modal Container -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-0 sm:p-4">
+    <div id="modalCard" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/70">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Title</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-full hover:bg-slate-200/70 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog -->
+  <div id="confirmRoot" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl fade-in">
+      <h4 id="confirmTitle" class="text-base font-bold text-slate-900 mb-1.5">Confirm</h4>
+      <p id="confirmMsg" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirm(false)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Cancel</button>
+        <button onclick="closeConfirm(true)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // MANIDHAR DAIRY FARM - OFFLINE-FIRST LOCAL STORAGE ENGINE
+    // =========================================================================
+    const STORAGE_KEY = 'manidhar_dairy_farm_v1';
+    let state = {
+      activeTab: 'dashboard',
+      selectedAnimalId: null,
+      animalFilter: { search: '', type: 'All', milking: 'All', pregnancy: 'All' },
+      milkFilter: { period: 'daily', showAllAnimals: false },
+      healthSubTab: 'feed', // feed | health | breeding
+      moreSubTab: 'reports', // reports | rates | data
+    };
+    let db = null;
+    let confirmCallback = null;
+    let chartInstances = {};
+
+    // ---------- Date & Formatting Helpers ----------
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+    function addDays(dateStr, days) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + Number(days));
+      return d.toISOString().split('T')[0];
+    }
+    function diffDays(fromStr, toStr) {
+      if (!fromStr || !toStr) return 0;
+      const a = new Date(fromStr + 'T00:00:00');
+      const b = new Date(toStr + 'T00:00:00');
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+    function fmtDate(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function fmtINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+    function calcAge(dob) {
+      if (!dob) return '—';
+      const days = diffDays(dob, todayStr());
+      if (days < 0) return '0d';
+      const years = Math.floor(days / 365.25);
+      const months = Math.floor((days % 365.25) / 30.44);
+      if (years === 0) return `${months}m`;
+      return `${years}y ${months}m`;
+    }
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function askConfirm(title, msg, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      confirmCallback = onYes;
+      document.getElementById('confirmRoot').classList.remove('hidden');
+    }
+    function closeConfirm(yes) {
+      document.getElementById('confirmRoot').classList.add('hidden');
+      const cb = confirmCallback;
+      confirmCallback = null;
+      if (yes && cb) cb();
+    }
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalRoot').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalRoot').classList.add('hidden');
+    }
+
+    // ---------- Sample Seed Data (First Launch Only) ----------
+    function createSeedDB() {
+      const t = todayStr();
+      const y1 = addDays(t, -1);
+      const y2 = addDays(t, -2);
+      const y3 = addDays(t, -3);
+      return {
+        isSample: true,
+        settings: {
+          farmName: 'Manidhar Dairy Farm',
+          milkRate: 58, // Default ₹ per Litre / Fat-based rate
+          feedRate: 28, // Default ₹ per KG
+          milkRateHistory: [
+            { id: uid('mr'), date: addDays(t, -30), rate: 54, note: 'Previous month rate' },
+            { id: uid('mr'), date: t, rate: 58, note: 'Current default rate' }
+          ],
+          feedRateHistory: [
+            { id: uid('fr'), date: addDays(t, -30), rate: 26, note: 'Old cattle feed price' },
+            { id: uid('fr'), date: t, rate: 28, note: 'Current cattle feed price' }
+          ]
+        },
+        animals: [
+          {
+            id: 'a1',
+            name: 'Gauri',
+            tag: 'MDF-001',
+            type: 'Cow',
+            photo: '',
+            dob: addDays(t, -1460),
+            purchaseDate: addDays(t, -900),
+            purchasePrice: 65000,
+            seller: 'Patel Dairy Farm',
+            healthStatus: 'Healthy',
+            milkingStatus: 'Milking',
+            pregnancyStatus: 'Pregnant',
+            heatStatus: 'Not in Heat',
+            sold: false,
+            saleDate: '',
+            salePrice: 0,
+            milkingHistory: [{ id: uid('mh'), status: 'Milking', startDate: addDays(t, -120), endDate: '', note: 'Lactation #2 started' }]
+          },
+          {
+            id: 'a2',
+            name: 'Kaveri',
+            tag: 'MDF-002',
+            type: 'Buffalo',
+            photo: '',
+            dob: addDays(t, -1825),
+            purchaseDate: addDays(t, -700),
+            purchasePrice: 95000,
+            seller: 'Desai Livestock',
+            healthStatus: 'Healthy',
+            milkingStatus: 'Milking',
+            pregnancyStatus: 'Not Pregnant',
+            heatStatus: 'In Heat',
+            sold: false,
+            saleDate: '',
+            salePrice: 0,
+            milkingHistory: [{ id: uid('mh'), status: 'Milking', startDate: addDays(t, -90), endDate: '', note: 'Peak milking' }]
+          },
+          {
+            id: 'a3',
+            name: 'Nandini',
+            tag: 'MDF-003',
+            type: 'Cow',
+            photo: '',
+            dob: addDays(t, -1100),
+            purchaseDate: addDays(t, -400),
+            purchasePrice: 58000,
+            seller: 'Local Market',
+            healthStatus: 'Healthy',
+            milkingStatus: 'Dry',
+            pregnancyStatus: 'Pregnant',
+            heatStatus: 'Not in Heat',
+            sold: false,
+            saleDate: '',
+            salePrice: 0,
+            milkingHistory: [{ id: uid('mh'), status: 'Dry', startDate: addDays(t, -25), endDate: '', note: 'Rest before calving' }]
+          }
+        ],
+        milkRecords: [
+          { id: uid('mk'), animalId: 'a1', date: t, morning: 7.5, evening: 6.5, total: 14, rateApplied: 58, value: 812 },
+          { id: uid('mk'), animalId: 'a2', date: t, morning: 6.0, evening: 5.5, total: 11.5, rateApplied: 58, value: 667 },
+          { id: uid('mk'), animalId: 'a1', date: y1, morning: 7.0, evening: 6.5, total: 13.5, rateApplied: 58, value: 783 },
+          { id: uid('mk'), animalId: 'a2', date: y1, morning: 5.5, evening: 5.5, total: 11, rateApplied: 58, value: 638 },
+          { id: uid('mk'), animalId: 'a1', date: y2, morning: 7.2, evening: 6.8, total: 14, rateApplied: 54, value: 756 },
+          { id: uid('mk'), animalId: 'a2', date: y3, morning: 6.0, evening: 5.0, total: 11, rateApplied: 54, value: 594 }
+        ],
+        feedRecords: [
+          { id: uid('fd'), animalId: 'all', date: t, qty: 24, rateApplied: 28, expense: 672, note: 'Morning & evening cattle feed' },
+          { id: uid('fd'), animalId: 'a1', date: y1, qty: 8, rateApplied: 28, expense: 224, note: 'Extra concentrate' },
+          { id: uid('fd'), animalId: 'a2', date: y1, qty: 10, rateApplied: 28, expense: 280, note: 'Buffalo feed mix' }
+        ],
+        pregnancies: [
+          { id: uid('pg'), animalId: 'a1', status: 'Pregnant', inseminationDate: addDays(t, -180), confirmDate: addDays(t, -120), expectedCalvingDate: addDays(t, 100), actualCalvingDate: '', note: 'Healthy pregnancy' },
+          { id: uid('pg'), animalId: 'a3', status: 'Pregnant', inseminationDate: addDays(t, -260), confirmDate: addDays(t, -200), expectedCalvingDate: addDays(t, 20), actualCalvingDate: '', note: 'Prepare calving shed' }
+        ],
+        heats: [
+          { id: uid('ht'), animalId: 'a2', status: 'In Heat', observationDate: t, lastHeatDate: t, nextExpectedDate: addDays(t, 21), inseminationDate: '', note: 'Active signs observed' },
+          { id: uid('ht'), animalId: 'a1', status: 'Not in Heat', observationDate: addDays(t, -185), lastHeatDate: addDays(t, -185), nextExpectedDate: '', inseminationDate: addDays(t, -180), note: 'Conceived after AI' }
+        ],
+        breeding: [
+          { id: uid('br'), animalId: 'a1', date: addDays(t, -180), bullDetails: 'Gir Bull #G-12', confirmed: true, note: 'AI by Dr. Shah' }
+        ],
+        lactations: [
+          { id: uid('lc'), animalId: 'a1', number: 2, calvingDate: addDays(t, -125), startDate: addDays(t, -120), dryStartDate: '', endDate: '', note: 'Ongoing lactation' },
+          { id: uid('lc'), animalId: 'a2', number: 1, calvingDate: addDays(t, -95), startDate: addDays(t, -90), dryStartDate: '', endDate: '', note: 'Good steady yield' }
+        ],
+        health: [
+          { id: uid('hl'), animalId: 'a1', date: addDays(t, -15), category: 'Vaccination', title: 'FMD Booster', nextDueDate: addDays(t, 14), cost: 150, vet: 'Dr. Ramesh', note: 'No side effects' },
+          { id: uid('hl'), animalId: 'a2', date: addDays(t, -5), category: 'Medicine', title: 'Calcium Tonic', nextDueDate: addDays(t, 7), cost: 320, vet: 'Self', note: 'Daily 50ml' }
+        ],
+        activities: [
+          { id: uid('ac'), date: t, text: 'Sample data loaded for Manidhar Dairy Farm.' }
+        ]
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          db = JSON.parse(raw);
+        } else {
+          db = createSeedDB();
+          saveDB();
+        }
+      } catch (e) {
+        db = createSeedDB();
+      }
+    }
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('Storage full! Try removing large photos.');
+      }
+    }
+    function logActivity(text) {
+      db.activities.unshift({ id: uid('ac'), date: todayStr(), text });
+      if (db.activities.length > 40) db.activities = db.activities.slice(0, 40);
+    }
+    function getAnimal(id) {
+      return db.animals.find(a => a.id === id);
+    }
+    function activeAnimals() {
+      return db.animals.filter(a => !a.sold);
+    }
+
+    // ---------- Navigation ----------
+    function switchTab(tab, animalId = null) {
+      state.activeTab = tab;
+      if (animalId) state.selectedAnimalId = animalId;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-blue-700', active);
+        btn.classList.toggle('bg-blue-50', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function render() {
+      const main = document.getElementById('appMain');
+      // Destroy old charts before re-render
+      Object.values(chartInstances).forEach(c => c && c.destroy && c.destroy());
+      chartInstances = {};
+
+      if (state.activeTab === 'dashboard') main.innerHTML = renderDashboard();
+      else if (state.activeTab === 'animals') main.innerHTML = renderAnimals();
+      else if (state.activeTab === 'profile') main.innerHTML = renderAnimalProfile(state.selectedAnimalId);
+      else if (state.activeTab === 'milk') main.innerHTML = renderMilk();
+      else if (state.activeTab === 'health') main.innerHTML = renderHealthFeed();
+      else if (state.activeTab === 'more') {
+        main.innerHTML = renderMore();
+        if (state.moreSubTab === 'reports') setTimeout(renderCharts, 30);
+      }
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD VIEW
+    // =========================================================================
+    function renderDashboard() {
+      const t = todayStr();
+      const monthPrefix = t.slice(0, 7);
+      const herd = activeAnimals();
+      const milking = herd.filter(a => a.milkingStatus === 'Milking').length;
+      const dry = herd.filter(a => a.milkingStatus === 'Dry').length;
+      const pregnant = herd.filter(a => a.pregnancyStatus === 'Pregnant').length;
+      const inHeat = herd.filter(a => a.heatStatus === 'In Heat').length;
+
+      const upcomingHeats = db.heats.filter(h => {
+        const a = getAnimal(h.animalId);
+        return a && !a.sold && h.nextExpectedDate && diffDays(t, h.nextExpectedDate) >= 0 && diffDays(t, h.nextExpectedDate) <= 21;
+      });
+      const upcomingCalvings = db.pregnancies.filter(p => {
+        const a = getAnimal(p.animalId);
+        return a && !a.sold && p.status === 'Pregnant' && p.expectedCalvingDate && diffDays(t, p.expectedCalvingDate) >= -7 && diffDays(t, p.expectedCalvingDate) <= 45;
+      });
+      const upcomingHealth = db.health.filter(h => {
+        const a = getAnimal(h.animalId);
+        return a && !a.sold && h.nextDueDate && diffDays(t, h.nextDueDate) >= -2 && diffDays(t, h.nextDueDate) <= 21;
+      });
+
+      const todayMilkRecs = db.milkRecords.filter(r => r.date === t);
+      const todayMilk = todayMilkRecs.reduce((s, r) => s + Number(r.total), 0);
+      const todayMilkVal = todayMilkRecs.reduce((s, r) => s + Number(r.value), 0);
+
+      const monthMilkRecs = db.milkRecords.filter(r => r.date.startsWith(monthPrefix));
+      const monthMilk = monthMilkRecs.reduce((s, r) => s + Number(r.total), 0);
+      const monthMilkVal = monthMilkRecs.reduce((s, r) => s + Number(r.value), 0);
+
+      const totalFeedExp = db.feedRecords.filter(r => r.date.startsWith(monthPrefix)).reduce((s, r) => s + Number(r.expense), 0);
+      const balance = monthMilkVal - totalFeedExp;
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Financial Hero Card -->
+          <div class="bg-gradient-to-br from-blue-800 via-blue-700 to-green-700 text-white rounded-3xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-blue-100 font-semibold">Today's Milk & Value</p>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span class="text-3xl font-extrabold">${todayMilk.toFixed(1)} L</span>
+                  <span class="text-sm font-semibold text-green-200">${fmtINR(todayMilkVal)}</span>
+                </div>
+              </div>
+              <button onclick="openQuickMilkModal()" class="bg-white text-blue-800 px-3 py-2 rounded-xl text-xs font-bold shadow active:scale-95 transition">+ Add Milk</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center">
+              <div>
+                <p class="text-[10px] text-blue-100">Monthly Milk</p>
+                <p class="text-sm font-bold">${monthMilk.toFixed(1)} L</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-blue-100">Feed Exp (Mo)</p>
+                <p class="text-sm font-bold">${fmtINR(totalFeedExp)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-blue-100">Basic Balance</p>
+                <p class="text-sm font-bold ${balance >= 0 ? 'text-green-200' : 'text-red-200'}">${fmtINR(balance)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Herd KPI Grid -->
+          <div class="grid grid-cols-3 gap-2.5">
+            ${kpiCard('Total Herd', herd.length, 'bg-white border-slate-200', 'text-blue-700', "switchTab('animals')")}
+            ${kpiCard('Milking', milking, 'bg-green-50 border-green-200', 'text-green-700', "filterAndGoAnimals('Milking')")}
+            ${kpiCard('Dry', dry, 'bg-amber-50 border-amber-200', 'text-amber-700', "filterAndGoAnimals('Dry')")}
+            ${kpiCard('Pregnant', pregnant, 'bg-blue-50 border-blue-200', 'text-blue-800', "switchTab('animals')")}
+            ${kpiCard('In Heat', inHeat, 'bg-rose-50 border-rose-200', 'text-rose-700', "state.healthSubTab='breeding';switchTab('health')")}
+            ${kpiCard('Next Heats', upcomingHeats.length, 'bg-purple-50 border-purple-200', 'text-purple-700', "state.healthSubTab='breeding';switchTab('health')")}
+          </div>
+
+          <!-- Reminders Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-green-600"></span> Reminders & Alerts
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-400">${upcomingCalvings.length + upcomingHeats.length + upcomingHealth.length} active</span>
+            </div>
+            <div class="space-y-2">
+              ${upcomingCalvings.map(p => {
+                const a = getAnimal(p.animalId);
+                const rem = diffDays(t, p.expectedCalvingDate);
+                return `<div class="flex items-center justify-between bg-blue-50 border border-blue-100 rounded-xl p-2.5 text-xs">
+                  <div><p class="font-bold text-blue-900">Calving: ${esc(a?.name)}</p><p class="text-blue-700">Expected ${fmtDate(p.expectedCalvingDate)}</p></div>
+                  <span class="px-2 py-1 rounded-lg bg-blue-700 text-white font-bold">${rem <= 0 ? 'Due!' : rem + 'd left'}</span>
+                </div>`;
+              }).join('')}
+              ${upcomingHeats.map(h => {
+                const a = getAnimal(h.animalId);
+                const rem = diffDays(t, h.nextExpectedDate);
+                return `<div class="flex items-center justify-between bg-rose-50 border border-rose-100 rounded-xl p-2.5 text-xs">
+                  <div><p class="font-bold text-rose-900">Heat Cycle: ${esc(a?.name)}</p><p class="text-rose-700">Expected ${fmtDate(h.nextExpectedDate)}</p></div>
+                  <span class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold">${rem}d</span>
+                </div>`;
+              }).join('')}
+              ${upcomingHealth.map(h => {
+                const a = getAnimal(h.animalId);
+                const rem = diffDays(t, h.nextDueDate);
+                return `<div class="flex items-center justify-between bg-green-50 border border-green-100 rounded-xl p-2.5 text-xs">
+                  <div><p class="font-bold text-green-900">${esc(h.category)}: ${esc(h.title)}</p><p class="text-green-700">${esc(a?.name)} • Due ${fmtDate(h.nextDueDate)}</p></div>
+                  <span class="px-2 py-1 rounded-lg bg-green-700 text-white font-bold">${rem <= 0 ? 'Today' : rem + 'd'}</span>
+                </div>`;
+              }).join('')}
+              ${(upcomingCalvings.length + upcomingHeats.length + upcomingHealth.length === 0) ? '<p class="text-xs text-slate-400 text-center py-2">All caught up! No urgent reminders.</p>' : ''}
+            </div>
+          </div>
+
+          <!-- Recent Activities -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-900 mb-2">Recent Farm Activities</h2>
+            <div class="space-y-2">
+              ${db.activities.slice(0, 6).map(ac => `
+                <div class="flex items-start gap-2.5 text-xs py-1.5 border-b border-slate-100 last:border-0">
+                  <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap mt-0.5">${fmtDate(ac.date)}</span>
+                  <span class="text-slate-700">${esc(ac.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function kpiCard(label, val, bg, textCol, onclick) {
+      return `<button onclick="${onclick}" class="${bg} border rounded-2xl p-3 text-left active:scale-95 transition shadow-sm">
+        <p class="text-[11px] font-semibold text-slate-600 leading-tight">${label}</p>
+        <p class="text-xl font-extrabold ${textCol} mt-1">${val}</p>
+      </button>`;
+    }
+    function filterAndGoAnimals(milking) {
+      state.animalFilter.milking = milking;
+      switchTab('animals');
+    }
+
+    // =========================================================================
+    // 2. ANIMALS & PROFILE VIEW
+    // =========================================================================
+    function renderAnimals() {
+      const f = state.animalFilter;
+      let list = db.animals.filter(a => {
+        if (f.search && !(a.name.toLowerCase().includes(f.search.toLowerCase()) || a.tag.toLowerCase().includes(f.search.toLowerCase()))) return false;
+        if (f.type !== 'All' && a.type !== f.type) return false;
+        if (f.milking !== 'All' && a.milkingStatus !== f.milking) return false;
+        if (f.pregnancy !== 'All' && a.pregnancyStatus !== f.pregnancy) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">Animals (${activeAnimals().length} active)</h2>
+            <button onclick="openAnimalModal()" class="bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition">+ Add Animal</button>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2 shadow-sm">
+            <input type="text" placeholder="Search name or tag ID..." value="${esc(f.search)}"
+              oninput="state.animalFilter.search=this.value; render();"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div class="grid grid-cols-3 gap-2">
+              <select onchange="state.animalFilter.type=this.value; render();" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+                <option ${f.type === 'All' ? 'selected' : ''}>All</option>
+                <option ${f.type === 'Cow' ? 'selected' : ''}>Cow</option>
+                <option ${f.type === 'Buffalo' ? 'selected' : ''}>Buffalo</option>
+              </select>
+              <select onchange="state.animalFilter.milking=this.value; render();" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+                <option value="All" ${f.milking === 'All' ? 'selected' : ''}>All Status</option>
+                <option ${f.milking === 'Milking' ? 'selected' : ''}>Milking</option>
+                <option ${f.milking === 'Dry' ? 'selected' : ''}>Dry</option>
+                <option ${f.milking === 'Not Started' ? 'selected' : ''}>Not Started</option>
+              </select>
+              <select onchange="state.animalFilter.pregnancy=this.value; render();" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+                <option value="All" ${f.pregnancy === 'All' ? 'selected' : ''}>All Preg.</option>
+                <option ${f.pregnancy === 'Pregnant' ? 'selected' : ''}>Pregnant</option>
+                <option ${f.pregnancy === 'Not Pregnant' ? 'selected' : ''}>Not Pregnant</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Animal Cards -->
+          <div class="space-y-2.5">
+            ${list.map(a => `
+              <div onclick="switchTab('profile', '${a.id}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center gap-3 active:scale-[0.99] transition cursor-pointer ${a.sold ? 'opacity-65' : ''}">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${a.type === 'Cow' ? 'from-blue-100 to-blue-200 text-blue-800' : 'from-slate-200 to-slate-300 text-slate-800'} flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0">
+                  ${a.photo ? `<img src="${a.photo}" class="w-full h-full object-cover" />` : esc(a.name.slice(0, 2).toUpperCase())}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-slate-900 text-sm truncate">${esc(a.name)}</h3>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc(a.tag)}</span>
+                    ${a.sold ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white">SOLD</span>' : ''}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">${esc(a.type)} • Age ${calcAge(a.dob)} • ${esc(a.healthStatus)}</p>
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${a.milkingStatus === 'Milking' ? 'bg-green-100 text-green-800' : a.milkingStatus === 'Dry' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${esc(a.milkingStatus)}</span>
+                    ${a.pregnancyStatus === 'Pregnant' ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Pregnant</span>' : ''}
+                    ${a.heatStatus === 'In Heat' ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">In Heat</span>' : ''}
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            `).join('') || '<p class="text-center text-sm text-slate-400 py-8">No animals match your filter.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnimalProfile(id) {
+      const a = getAnimal(id);
+      if (!a) return `<p class="text-sm text-slate-500">Animal not found.</p>`;
+      const milkRecs = db.milkRecords.filter(r => r.animalId === id).sort((x, y) => y.date.localeCompare(x.date));
+      const totalMilk = milkRecs.reduce((s, r) => s + Number(r.total), 0);
+      const totalMilkVal = milkRecs.reduce((s, r) => s + Number(r.value), 0);
+      const feedExp = db.feedRecords.filter(r => r.animalId === id).reduce((s, r) => s + Number(r.expense), 0);
+      const pregs = db.pregnancies.filter(p => p.animalId === id);
+      const heats = db.heats.filter(h => h.animalId === id);
+      const lacts = db.lactations.filter(l => l.animalId === id);
+      const hlths = db.health.filter(h => h.animalId === id);
+
+      return `
+        <div class="space-y-3 fade-in">
+          <button onclick="switchTab('animals')" class="text-xs font-semibold text-blue-700 flex items-center gap-1">← Back to Animals</button>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center gap-3.5">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center text-xl font-extrabold text-blue-800 overflow-hidden shrink-0">
+                ${a.photo ? `<img src="${a.photo}" class="w-full h-full object-cover" />` : esc(a.name.slice(0, 2).toUpperCase())}
+              </div>
+              <div class="flex-1">
+                <h2 class="text-lg font-extrabold text-slate-900">${esc(a.name)} <span class="text-xs font-bold text-slate-400">#${esc(a.tag)}</span></h2>
+                <p class="text-xs text-slate-500">${esc(a.type)} • DOB: ${fmtDate(a.dob)} (${calcAge(a.dob)})</p>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-800">${esc(a.milkingStatus)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">${esc(a.pregnancyStatus)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">${esc(a.heatStatus)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center text-xs">
+              <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[10px]">Total Milk</p><p class="font-bold text-blue-800">${totalMilk.toFixed(1)} L</p></div>
+              <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[10px]">Milk Value</p><p class="font-bold text-green-700">${fmtINR(totalMilkVal)}</p></div>
+              <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[10px]">Feed Exp</p><p class="font-bold text-amber-700">${fmtINR(feedExp)}</p></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <button onclick="openAnimalModal('${a.id}')" class="py-2 rounded-xl bg-blue-50 text-blue-800 text-xs font-bold">Edit</button>
+              <button onclick="openStatusModal('${a.id}')" class="py-2 rounded-xl bg-green-50 text-green-800 text-xs font-bold">Milking Status</button>
+              <button onclick="openSaleModal('${a.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${a.sold ? 'Sale Info' : 'Mark Sold'}</button>
+            </div>
+            <button onclick="deleteAnimal('${a.id}')" class="w-full mt-2 py-1.5 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50">Delete Animal</button>
+          </div>
+
+          <!-- Purchase/Sale Details -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-xs space-y-1 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-1">Purchase & Sale Details</h3>
+            <p class="text-slate-600">Purchased: <b>${fmtDate(a.purchaseDate)}</b> • Price: <b>${fmtINR(a.purchasePrice)}</b> ${a.seller ? `• Seller: ${esc(a.seller)}` : ''}</p>
+            ${a.sold ? `<p class="text-slate-800 font-semibold">Sold: ${fmtDate(a.saleDate)} • Sale Price: ${fmtINR(a.salePrice)}</p>` : ''}
+          </div>
+
+          <!-- Connected Histories -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-xs mb-2">Recent Milk History (${milkRecs.length})</h3>
+            ${milkRecs.slice(0, 5).map(r => `<div class="flex justify-between text-xs py-1 border-b border-slate-100 last:border-0"><span>${fmtDate(r.date)} (M:${r.morning} E:${r.evening})</span><span class="font-bold text-green-700">${r.total} L • ${fmtINR(r.value)}</span></div>`).join('') || '<p class="text-xs text-slate-400">No milk records yet.</p>'}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-xs mb-2">Pregnancy (${pregs.length}) & Lactation (${lacts.length})</h3>
+            ${pregs.map(p => `<div class="text-xs py-1 border-b border-slate-100"><span class="font-semibold text-blue-800">${esc(p.status)}</span> • AI: ${fmtDate(p.inseminationDate)} • Exp Calving: <b>${fmtDate(p.expectedCalvingDate)}</b></div>`).join('')}
+            ${lacts.map(l => `<div class="text-xs py-1 border-b border-slate-100"><span class="font-semibold text-green-800">Lactation #${l.number}</span> • Started: ${fmtDate(l.startDate)} • Days: ${diffDays(l.startDate, l.endDate || todayStr())}d</div>`).join('')}
+            ${(pregs.length + lacts.length === 0) ? '<p class="text-xs text-slate-400">No records yet.</p>' : ''}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-xs mb-2">Heat (${heats.length}) & Health (${hlths.length})</h3>
+            ${heats.map(h => `<div class="text-xs py-1 border-b border-slate-100"><span class="font-semibold text-rose-700">${esc(h.status)}</span> • Obs: ${fmtDate(h.observationDate)} ${h.nextExpectedDate ? `• Next: ${fmtDate(h.nextExpectedDate)}` : ''}</div>`).join('')}
+            ${hlths.map(h => `<div class="text-xs py-1 border-b border-slate-100"><span class="font-semibold text-slate-800">${esc(h.category)}: ${esc(h.title)}</span> • ${fmtDate(h.date)} • ${fmtINR(h.cost)}</div>`).join('')}
+            ${(heats.length + hlths.length === 0) ? '<p class="text-xs text-slate-400">No records yet.</p>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAnimalModal(editId = null) {
+      const a = editId ? getAnimal(editId) : {
+        name: '', tag: 'MDF-' + String(db.animals.length + 1).padStart(3, '0'),
+        type: 'Cow', dob: '', purchaseDate: todayStr(), purchasePrice: '', seller: '',
+        healthStatus: 'Healthy', milkingStatus: 'Milking', pregnancyStatus: 'Not Pregnant', heatStatus: 'Not in Heat', photo: ''
+      };
+      openModal(editId ? 'Edit Animal' : 'Add New Animal', `
+        <form onsubmit="saveAnimal(event, '${editId || ''}')" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Name *</label><input name="name" required value="${esc(a.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Tag ID *</label><input name="tag" required value="${esc(a.tag)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Type</label>
+              <select name="type" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option ${a.type === 'Cow' ? 'selected' : ''}>Cow</option>
+                <option ${a.type === 'Buffalo' ? 'selected' : ''}>Buffalo</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-600">Date of Birth</label><input type="date" name="dob" value="${esc(a.dob)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Milking Status</label>
+              <select name="milkingStatus" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option ${a.milkingStatus === 'Milking' ? 'selected' : ''}>Milking</option>
+                <option ${a.milkingStatus === 'Dry' ? 'selected' : ''}>Dry</option>
+                <option ${a.milkingStatus === 'Not Started' ? 'selected' : ''}>Not Started</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-600">Health Status</label>
+              <select name="healthStatus" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option ${a.healthStatus === 'Healthy' ? 'selected' : ''}>Healthy</option>
+                <option ${a.healthStatus === 'Sick' ? 'selected' : ''}>Sick</option>
+                <option ${a.healthStatus === 'Under Treatment' ? 'selected' : ''}>Under Treatment</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Purchase Date</label><input type="date" name="purchaseDate" value="${esc(a.purchaseDate)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Purchase Price (₹)</label><input type="number" name="purchasePrice" value="${esc(a.purchasePrice)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Seller Details (optional)</label><input name="seller" value="${esc(a.seller)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div><label class="text-xs font-semibold text-slate-600">Animal Photo (saved locally)</label><input type="file" id="animalPhotoInput" accept="image/*" class="w-full mt-1 text-xs"/></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 text-white font-bold shadow mt-2">Save Animal</button>
+        </form>
+      `);
+    }
+
+    function saveAnimal(e, editId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      data.purchasePrice = Number(data.purchasePrice || 0);
+      const fileInput = document.getElementById('animalPhotoInput');
+
+      const finish = (photoBase64) => {
+        if (editId) {
+          const a = getAnimal(editId);
+          Object.assign(a, data);
+          if (photoBase64) a.photo = photoBase64;
+          logActivity(`Updated animal ${a.name} (${a.tag}).`);
+        } else {
+          const newA = {
+            id: uid('a'), ...data, photo: photoBase64 || '',
+            pregnancyStatus: 'Not Pregnant', heatStatus: 'Not in Heat',
+            sold: false, saleDate: '', salePrice: 0,
+            milkingHistory: [{ id: uid('mh'), status: data.milkingStatus, startDate: todayStr(), endDate: '', note: 'Initial status' }]
+          };
+          db.animals.unshift(newA);
+          logActivity(`Added animal ${newA.name} (${newA.tag}).`);
+        }
+        saveDB(); closeModal(); render(); showToast('Animal saved');
+      };
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => finish(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finish(null);
+      }
+    }
+
+    function openStatusModal(id) {
+      const a = getAnimal(id);
+      openModal(`Change Milking Status: ${a.name}`, `
+        <form onsubmit="saveStatus(event, '${id}')" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">New Status</label>
+            <select name="status" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option ${a.milkingStatus === 'Milking' ? 'selected' : ''}>Milking</option>
+              <option ${a.milkingStatus === 'Dry' ? 'selected' : ''}>Dry</option>
+              <option ${a.milkingStatus === 'Not Started' ? 'selected' : ''}>Not Started</option>
+            </select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Start Date</label><input type="date" name="startDate" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div><label class="text-xs font-semibold text-slate-600">Notes</label><input name="note" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200" placeholder="Optional note"/></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-green-600 text-white font-bold">Update Status</button>
+        </form>
+      `);
+    }
+    function saveStatus(e, id) {
+      e.preventDefault();
+      const a = getAnimal(id);
+      const fd = new FormData(e.target);
+      const status = fd.get('status'), startDate = fd.get('startDate'), note = fd.get('note');
+      a.milkingHistory = a.milkingHistory || [];
+      if (a.milkingHistory.length && !a.milkingHistory[0].endDate) a.milkingHistory[0].endDate = startDate;
+      a.milkingHistory.unshift({ id: uid('mh'), status, startDate, endDate: '', note });
+      a.milkingStatus = status;
+      logActivity(`${a.name} status changed to ${status}.`);
+      saveDB(); closeModal(); render(); showToast('Status updated');
+    }
+
+    function openSaleModal(id) {
+      const a = getAnimal(id);
+      openModal(`Sale Details: ${a.name}`, `
+        <form onsubmit="saveSale(event, '${id}')" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">Sale Date</label><input type="date" name="saleDate" value="${a.saleDate || todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div><label class="text-xs font-semibold text-slate-600">Sale Price (₹)</label><input type="number" name="salePrice" value="${a.salePrice || ''}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold">Mark Animal as Sold</button>
+        </form>
+      `);
+    }
+    function saveSale(e, id) {
+      e.preventDefault();
+      const a = getAnimal(id);
+      const fd = new FormData(e.target);
+      a.sold = true; a.saleDate = fd.get('saleDate'); a.salePrice = Number(fd.get('salePrice'));
+      logActivity(`Sold ${a.name} for ${fmtINR(a.salePrice)}.`);
+      saveDB(); closeModal(); render(); showToast('Animal marked as sold');
+    }
+
+    function deleteAnimal(id) {
+      const a = getAnimal(id);
+      askConfirm('Delete Animal?', `This removes ${a.name} permanently from your herd list.`, () => {
+        db.animals = db.animals.filter(x => x.id !== id);
+        logActivity(`Deleted animal ${a.name}.`);
+        saveDB(); switchTab('animals'); showToast('Animal deleted');
+      });
+    }
+
+    // =========================================================================
+    // 3. DAILY MILK RECORDS VIEW
+    // =========================================================================
+    function renderMilk() {
+      const t = todayStr();
+      const p = state.milkFilter.period;
+      let filtered = db.milkRecords.filter(r => {
+        if (p === 'daily') return r.date === t;
+        if (p === 'weekly') return diffDays(r.date, t) <= 6 && diffDays(r.date, t) >= 0;
+        if (p === 'monthly') return r.date.startsWith(t.slice(0, 7));
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const sumL = filtered.reduce((s, r) => s + Number(r.total), 0);
+      const sumV = filtered.reduce((s, r) => s + Number(r.value), 0);
+
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">Milk Records</h2>
+            <button onclick="openQuickMilkModal()" class="bg-green-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition">+ Add Milk</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                ${['daily', 'weekly', 'monthly', 'all'].map(k => `<button onclick="state.milkFilter.period='${k}';render();" class="px-2.5 py-1 rounded-lg capitalize ${p === k ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">${k}</button>`).join('')}
+              </div>
+              <span class="text-[11px] font-bold text-slate-500">Rate: ${fmtINR(db.settings.milkRate)}/L</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-blue-50 rounded-xl p-2.5"><p class="text-[10px] font-semibold text-blue-700">Total Milk</p><p class="text-lg font-extrabold text-blue-900">${sumL.toFixed(1)} L</p></div>
+              <div class="bg-green-50 rounded-xl p-2.5"><p class="text-[10px] font-semibold text-green-700">Total Value</p><p class="text-lg font-extrabold text-green-800">${fmtINR(sumV)}</p></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${filtered.map(r => {
+              const a = getAnimal(r.animalId);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center justify-between">
+                  <div>
+                    <p class="font-bold text-sm text-slate-900">${esc(a?.name || 'Unknown')} <span class="text-[11px] font-normal text-slate-500">• ${fmtDate(r.date)}</span></p>
+                    <p class="text-xs text-slate-500 mt-0.5">Morn: ${r.morning}L • Eve: ${r.evening}L • Rate: ${fmtINR(r.rateApplied)}/L</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-extrabold text-blue-800 text-sm">${Number(r.total).toFixed(1)} L</p>
+                    <p class="font-bold text-green-700 text-xs">${fmtINR(r.value)}</p>
+                    <button onclick="deleteMilk('${r.id}')" class="text-[10px] text-red-500 font-semibold mt-0.5">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('') || '<p class="text-center text-sm text-slate-400 py-8">No milk records for this period.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function openQuickMilkModal() {
+      const showAll = state.milkFilter.showAllAnimals;
+      const list = activeAnimals().filter(a => showAll ? true : a.milkingStatus === 'Milking');
+      openModal('Add Daily Milk Record', `
+        <form onsubmit="saveMilk(event)" class="space-y-3 text-sm">
+          <div class="flex items-center justify-between text-xs bg-blue-50 p-2 rounded-xl">
+            <span class="text-blue-800 font-semibold">Showing ${showAll ? 'All Active' : 'Only Milking'} Animals</span>
+            <button type="button" onclick="state.milkFilter.showAllAnimals=!state.milkFilter.showAllAnimals; openQuickMilkModal();" class="text-blue-700 underline font-bold">${showAll ? 'Milking Only' : 'Show All'}</button>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Select Animal *</label>
+            <select name="animalId" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              ${list.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.tag)})</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Date *</label><input type="date" name="date" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Morning (L)</label><input type="number" step="0.1" name="morning" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Evening (L)</label><input type="number" step="0.1" name="evening" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Current rate locked to this record: <b>${fmtINR(db.settings.milkRate)}/L</b></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-green-600 text-white font-bold shadow">Save Milk Record</button>
+        </form>
+      `);
+    }
+    function saveMilk(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const animalId = fd.get('animalId'), date = fd.get('date');
+      const morning = Number(fd.get('morning') || 0), evening = Number(fd.get('evening') || 0);
+      const total = morning + evening;
+      const rateApplied = Number(db.settings.milkRate);
+      const value = total * rateApplied;
+      db.milkRecords.unshift({ id: uid('mk'), animalId, date, morning, evening, total, rateApplied, value });
+      const a = getAnimal(animalId);
+      logActivity(`Milk recorded for ${a?.name}: ${total.toFixed(1)}L (${fmtINR(value)}).`);
+      saveDB(); closeModal(); render(); showToast('Milk saved!');
+    }
+    function deleteMilk(id) {
+      askConfirm('Delete Milk Record?', 'This record will be removed.', () => {
+        db.milkRecords = db.milkRecords.filter(r => r.id !== id);
+        saveDB(); render(); showToast('Deleted');
+      });
+    }
+
+    // =========================================================================
+    // 4. HEALTH, FEED & BREEDING VIEW
+    // =========================================================================
+    function renderHealthFeed() {
+      const sub = state.healthSubTab;
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-2xl text-xs font-bold">
+            <button onclick="state.healthSubTab='feed';render();" class="py-2 rounded-xl ${sub === 'feed' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Feed</button>
+            <button onclick="state.healthSubTab='health';render();" class="py-2 rounded-xl ${sub === 'health' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Health</button>
+            <button onclick="state.healthSubTab='breeding';render();" class="py-2 rounded-xl ${sub === 'breeding' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Heat / Preg</button>
+          </div>
+          ${sub === 'feed' ? renderFeedSection() : sub === 'health' ? renderHealthSection() : renderBreedingSection()}
+        </div>
+      `;
+    }
+
+    function renderFeedSection() {
+      const monthExp = db.feedRecords.filter(r => r.date.startsWith(todayStr().slice(0, 7))).reduce((s, r) => s + Number(r.expense), 0);
+      return `
+        <div class="space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between shadow-sm">
+            <div><p class="text-[11px] font-semibold text-slate-500">Monthly Feed Expense</p><p class="text-xl font-extrabold text-amber-700">${fmtINR(monthExp)}</p><p class="text-[10px] text-slate-400">Rate: ${fmtINR(db.settings.feedRate)}/kg</p></div>
+            <button onclick="openFeedModal()" class="bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">+ Add Feed</button>
+          </div>
+          ${db.feedRecords.map(r => {
+            const name = r.animalId === 'all' ? 'Whole Farm' : (getAnimal(r.animalId)?.name || 'Unknown');
+            return `<div class="bg-white rounded-2xl border border-slate-200 p-3 flex justify-between items-center shadow-sm text-xs">
+              <div><p class="font-bold text-slate-900">${esc(name)} • ${fmtDate(r.date)}</p><p class="text-slate-500">${r.qty} kg × ${fmtINR(r.rateApplied)}/kg ${r.note ? '• ' + esc(r.note) : ''}</p></div>
+              <div class="text-right"><p class="font-extrabold text-amber-700">${fmtINR(r.expense)}</p><button onclick="db.feedRecords=db.feedRecords.filter(x=>x.id!=='${r.id}');saveDB();render();" class="text-[10px] text-red-500 font-semibold">Del</button></div>
+            </div>`;
+          }).join('') || '<p class="text-center text-xs text-slate-400 py-6">No feed records yet.</p>'}
+        </div>
+      `;
+    }
+    function openFeedModal() {
+      openModal('Add Feed Record', `
+        <form onsubmit="saveFeed(event)" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">For</label>
+            <select name="animalId" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="all">Whole Farm</option>
+              ${activeAnimals().map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Date</label><input type="date" name="date" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Quantity (KG)</label><input type="number" step="0.5" name="qty" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Notes</label><input name="note" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 text-white font-bold">Save Feed Expense</button>
+        </form>
+      `);
+    }
+    function saveFeed(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const qty = Number(fd.get('qty'));
+      const rateApplied = Number(db.settings.feedRate);
+      const expense = qty * rateApplied;
+      db.feedRecords.unshift({ id: uid('fd'), animalId: fd.get('animalId'), date: fd.get('date'), qty, rateApplied, expense, note: fd.get('note') });
+      logActivity(`Feed expense recorded: ${qty}kg (${fmtINR(expense)}).`);
+      saveDB(); closeModal(); render(); showToast('Feed saved');
+    }
+
+    function renderHealthSection() {
+      return `
+        <div class="space-y-3">
+          <div class="flex justify-end"><button onclick="openHealthModal()" class="bg-green-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold">+ Add Health / Vaccine</button></div>
+          ${db.health.map(h => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-xs flex justify-between">
+              <div>
+                <p class="font-bold text-slate-900">${esc(h.title)} <span class="px-1.5 py-0.5 rounded bg-green-100 text-green-800 text-[10px]">${esc(h.category)}</span></p>
+                <p class="text-slate-500 mt-0.5">${esc(getAnimal(h.animalId)?.name)} • ${fmtDate(h.date)} ${h.vet ? '• ' + esc(h.vet) : ''}</p>
+                ${h.nextDueDate ? `<p class="text-blue-700 font-semibold mt-0.5">Next Due: ${fmtDate(h.nextDueDate)}</p>` : ''}
+              </div>
+              <div class="text-right"><p class="font-bold text-slate-800">${fmtINR(h.cost)}</p></div>
+            </div>
+          `).join('') || '<p class="text-center text-xs text-slate-400 py-6">No health records yet.</p>'}
+        </div>
+      `;
+    }
+    function openHealthModal() {
+      openModal('Add Health / Vaccination', `
+        <form onsubmit="saveHealth(event)" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">Animal</label>
+            <select name="animalId" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">${activeAnimals().map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Category</label>
+              <select name="category" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white"><option>Vaccination</option><option>Medicine</option><option>Treatment</option><option>Vet Visit</option></select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-600">Cost (₹)</label><input type="number" name="cost" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Title *</label><input name="title" required placeholder="e.g. FMD Vaccine" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-semibold text-slate-600">Date</label><input type="date" name="date" value="${todayStr()}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Next Due Date</label><input type="date" name="nextDueDate" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Vet / Notes</label><input name="vet" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-green-600 text-white font-bold">Save Health Record</button>
+        </form>
+      `);
+    }
+    function saveHealth(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      db.health.unshift({ id: uid('hl'), animalId: fd.get('animalId'), category: fd.get('category'), title: fd.get('title'), date: fd.get('date'), nextDueDate: fd.get('nextDueDate'), cost: Number(fd.get('cost') || 0), vet: fd.get('vet') });
+      saveDB(); closeModal(); render(); showToast('Health record saved');
+    }
+
+    function renderBreedingSection() {
+      const t = todayStr();
+      return `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openHeatModal()" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm">+ Log Heat Cycle</button>
+            <button onclick="openPregModal()" class="py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-sm">+ Log Pregnancy / AI</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+            <h3 class="text-xs font-bold text-slate-900">Heat (Estrus) Records</h3>
+            ${db.heats.map(h => {
+              const a = getAnimal(h.animalId);
+              return `<div class="text-xs border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <div class="flex justify-between"><b>${esc(a?.name)}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.status === 'In Heat' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'}">${esc(h.status)}</span></div>
+                <p class="text-slate-500 mt-0.5">Last Heat: ${fmtDate(h.lastHeatDate)} (${diffDays(h.lastHeatDate, t)}d ago) ${h.nextExpectedDate ? `• Next Est: <b class="text-rose-700">${fmtDate(h.nextExpectedDate)}</b>` : ''}</p>
+              </div>`;
+            }).join('') || '<p class="text-xs text-slate-400">No heat records.</p>'}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+            <h3 class="text-xs font-bold text-slate-900">Pregnancy & Calving</h3>
+            ${db.pregnancies.map(p => {
+              const a = getAnimal(p.animalId);
+              const daysPreg = diffDays(p.inseminationDate, t);
+              const rem = diffDays(t, p.expectedCalvingDate);
+              return `<div class="text-xs border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <div class="flex justify-between"><b>${esc(a?.name)} (${esc(a?.type)})</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">${esc(p.status)}</span></div>
+                <p class="text-slate-500 mt-0.5">AI: ${fmtDate(p.inseminationDate)} • Days Pregnant: <b>${daysPreg}d</b></p>
+                <p class="text-blue-800 font-semibold">Expected Calving: ${fmtDate(p.expectedCalvingDate)} (${rem >= 0 ? rem + 'd left' : 'Overdue'})</p>
+              </div>`;
+            }).join('') || '<p class="text-xs text-slate-400">No pregnancy records.</p>'}
+          </div>
+        </div>
+      `;
+    }
+    function openHeatModal() {
+      openModal('Log Heat (Estrus) Record', `
+        <form onsubmit="saveHeat(event)" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">Animal</label>
+            <select name="animalId" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">${activeAnimals().map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Heat Date</label><input type="date" name="lastHeatDate" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div><label class="text-xs font-semibold text-slate-600">Status</label>
+            <select name="status" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white"><option>In Heat</option><option>Not in Heat</option></select>
+          </div>
+          <p class="text-[11px] text-slate-500">Next expected heat date is auto-calculated (+21 days).</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold">Save Heat Record</button>
+        </form>
+      `);
+    }
+    function saveHeat(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const animalId = fd.get('animalId'), lastHeatDate = fd.get('lastHeatDate'), status = fd.get('status');
+      const a = getAnimal(animalId);
+      if (a) a.heatStatus = status;
+      db.heats.unshift({ id: uid('ht'), animalId, status, observationDate: lastHeatDate, lastHeatDate, nextExpectedDate: addDays(lastHeatDate, 21), inseminationDate: '', note: '' });
+      logActivity(`Logged heat status (${status}) for ${a?.name}.`);
+      saveDB(); closeModal(); render(); showToast('Heat record saved');
+    }
+    function openPregModal() {
+      openModal('Log Insemination / Pregnancy', `
+        <form onsubmit="savePreg(event)" class="space-y-3 text-sm">
+          <div><label class="text-xs font-semibold text-slate-600">Animal</label>
+            <select name="animalId" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white">${activeAnimals().map(a => `<option value="${a.id}">${esc(a.name)} (${a.type})</option>`).join('')}</select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Insemination (AI) Date</label><input type="date" name="inseminationDate" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <div><label class="text-xs font-semibold text-slate-600">Bull Details (optional)</label><input name="bullDetails" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+          <p class="text-[11px] text-slate-500">Expected calving auto-calculated: +280 days (Cow) or +310 days (Buffalo).</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 text-white font-bold">Save Pregnancy</button>
+        </form>
+      `);
+    }
+    function savePreg(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const animalId = fd.get('animalId'), aiDate = fd.get('inseminationDate');
+      const a = getAnimal(animalId);
+      const gestation = a?.type === 'Buffalo' ? 310 : 280;
+      const expected = addDays(aiDate, gestation);
+      if (a) { a.pregnancyStatus = 'Pregnant'; a.heatStatus = 'Not in Heat'; }
+      db.pregnancies.unshift({ id: uid('pg'), animalId, status: 'Pregnant', inseminationDate: aiDate, confirmDate: '', expectedCalvingDate: expected, actualCalvingDate: '', note: fd.get('bullDetails') });
+      db.breeding.unshift({ id: uid('br'), animalId, date: aiDate, bullDetails: fd.get('bullDetails'), confirmed: true, note: '' });
+      logActivity(`${a?.name} inseminated. Exp calving: ${fmtDate(expected)}.`);
+      saveDB(); closeModal(); render(); showToast('Pregnancy saved');
+    }
+
+    // =========================================================================
+    // 5. REPORTS, RATES & DATA MANAGEMENT
+    // =========================================================================
+    function renderMore() {
+      const sub = state.moreSubTab;
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-2xl text-xs font-bold">
+            <button onclick="state.moreSubTab='reports';render();" class="py-2 rounded-xl ${sub === 'reports' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Reports</button>
+            <button onclick="state.moreSubTab='rates';render();" class="py-2 rounded-xl ${sub === 'rates' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Fat & Feed</button>
+            <button onclick="state.moreSubTab='data';render();" class="py-2 rounded-xl ${sub === 'data' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'}">Backup/CSV</button>
+          </div>
+          ${sub === 'reports' ? renderReports() : sub === 'rates' ? renderRates() : renderDataMgmt()}
+        </div>
+      `;
+    }
+
+    function renderReports() {
+      const totalMilkInc = db.milkRecords.reduce((s, r) => s + Number(r.value), 0);
+      const totalFeed = db.feedRecords.reduce((s, r) => s + Number(r.expense), 0);
+      const profit = totalMilkInc - totalFeed;
+      return `
+        <div class="space-y-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><p class="text-[10px] text-slate-500">Milk Income</p><p class="text-sm font-extrabold text-green-700">${fmtINR(totalMilkInc)}</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><p class="text-[10px] text-slate-500">Feed Exp</p><p class="text-sm font-extrabold text-amber-700">${fmtINR(totalFeed)}</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><p class="text-[10px] text-slate-500">Basic P/L</p><p class="text-sm font-extrabold ${profit >= 0 ? 'text-blue-800' : 'text-red-600'}">${fmtINR(profit)}</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-900 mb-2">Milk Production (Last 7 Days)</h3>
+            <div class="h-48"><canvas id="milkChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-900 mb-2">Income vs Feed Expense</h3>
+            <div class="h-44"><canvas id="plChart"></canvas></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const t = todayStr();
+      const labels = [], data = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = addDays(t, -i);
+        labels.push(d.slice(5));
+        data.push(db.milkRecords.filter(r => r.date === d).reduce((s, r) => s + Number(r.total), 0));
+      }
+      const c1 = document.getElementById('milkChart');
+      if (c1) {
+        chartInstances.milk = new Chart(c1, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Litres', data, backgroundColor: '#2563eb', borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+      const totalMilkInc = db.milkRecords.reduce((s, r) => s + Number(r.value), 0);
+      const totalFeed = db.feedRecords.reduce((s, r) => s + Number(r.expense), 0);
+      const c2 = document.getElementById('plChart');
+      if (c2) {
+        chartInstances.pl = new Chart(c2, {
+          type: 'doughnut',
+          data: { labels: ['Milk Income', 'Feed Expense'], datasets: [{ data: [totalMilkInc, totalFeed], backgroundColor: ['#16a34a', '#d97706'] }] },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function renderRates() {
+      return `
+        <div class="space-y-3">
+          <form onsubmit="updateRates(event)" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-sm">
+            <h3 class="font-bold text-slate-900">Default Pricing (Historical records keep old rates)</h3>
+            <div><label class="text-xs font-semibold text-slate-600">Default Milk Fat Price (₹ per L)</label><input type="number" step="0.5" name="milkRate" value="${db.settings.milkRate}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <div><label class="text-xs font-semibold text-slate-600">Default Feed Price (₹ per KG)</label><input type="number" step="0.5" name="feedRate" value="${db.settings.feedRate}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"/></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 text-white font-bold">Save New Prices</button>
+          </form>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm text-xs space-y-1.5">
+            <h4 class="font-bold text-slate-900">Milk Rate History</h4>
+            ${db.settings.milkRateHistory.map(h => `<div class="flex justify-between py-1 border-b border-slate-100 last:border-0"><span>${fmtDate(h.date)}</span><span class="font-bold text-green-700">${fmtINR(h.rate)}/L</span></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function updateRates(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const mr = Number(fd.get('milkRate')), fr = Number(fd.get('feedRate'));
+      if (mr !== db.settings.milkRate) {
+        db.settings.milkRate = mr;
+        db.settings.milkRateHistory.unshift({ id: uid('mr'), date: todayStr(), rate: mr, note: 'Updated' });
+      }
+      if (fr !== db.settings.feedRate) {
+        db.settings.feedRate = fr;
+        db.settings.feedRateHistory.unshift({ id: uid('fr'), date: todayStr(), rate: fr, note: 'Updated' });
+      }
+      logActivity(`Updated rates: Milk ${fmtINR(mr)}/L, Feed ${fmtINR(fr)}/kg.`);
+      saveDB(); render(); showToast('Prices updated!');
+    }
+
+    function renderDataMgmt() {
+      return `
+        <div class="space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Export CSV (Excel Compatible)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportCSV('milk')" class="py-2.5 rounded-xl bg-green-50 text-green-800 border border-green-200 text-xs font-bold">Export Milk CSV</button>
+              <button onclick="exportCSV('animals')" class="py-2.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">Export Animals CSV</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Full JSON Backup & Restore</h3>
+            <button onclick="downloadBackup()" class="w-full py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold">Download Full Backup (.json)</button>
+            <label class="block w-full py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-center cursor-pointer border border-slate-200">
+              Restore From Backup (.json)
+              <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="bg-white rounded-2xl border border-red-200 p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-bold text-red-700">Danger Zone</h3>
+            <button onclick="clearSampleData()" class="w-full py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">Clear All / Sample Data</button>
+          </div>
+          <p class="text-[11px] text-center text-slate-400">All data is stored 100% locally on your iPhone. No server or internet required.</p>
+        </div>
+      `;
+    }
+    function exportCSV(kind) {
+      let csv = '';
+      if (kind === 'milk') {
+        csv = 'Date,Animal,Morning_L,Evening_L,Total_L,Rate_INR,Value_INR\n';
+        db.milkRecords.forEach(r => {
+          csv += `${r.date},"${getAnimal(r.animalId)?.name || ''}",${r.morning},${r.evening},${r.total},${r.rateApplied},${r.value}\n`;
+        });
+      } else {
+        csv = 'Tag,Name,Type,DOB,MilkingStatus,PregnancyStatus,HealthStatus,PurchasePrice\n';
+        db.animals.forEach(a => {
+          csv += `"${a.tag}","${a.name}",${a.type},${a.dob},${a.milkingStatus},${a.pregnancyStatus},${a.healthStatus},${a.purchasePrice}\n`;
+        });
+      }
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `manidhar_${kind}_${todayStr()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded');
+    }
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `manidhar_backup_${todayStr()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup saved');
+    }
+    function restoreBackup(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.animals || !parsed.settings) throw new Error('Invalid');
+          db = parsed; saveDB(); render(); showToast('Backup restored!');
+        } catch { showToast('Invalid backup file'); }
+      };
+      reader.readAsText(file);
+    }
+    function clearSampleData() {
+      askConfirm('Clear All Data?', 'This will erase all farm records permanently. Download a backup first if needed.', () => {
+        db = {
+          isSample: false,
+          settings: { farmName: 'Manidhar Dairy Farm', milkRate: 58, feedRate: 28, milkRateHistory: [], feedRateHistory: [] },
+          animals: [], milkRecords: [], feedRecords: [], pregnancies: [], heats: [], breeding: [], lactations: [], health: [],
+          activities: [{ id: uid('ac'), date: todayStr(), text: 'Started fresh with empty records.' }]
+        };
+        saveDB(); switchTab('dashboard'); showToast('All data cleared');
+      });
+    }
+
+    // ---------- Boot ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
